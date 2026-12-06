@@ -1,0 +1,40 @@
+PythonAnywhere (WSGI, no uvicorn needed any more)
+=================================================
+
+1. Upload / clone the project, e.g. to /home/epfa/epfa_django
+2. Create a virtualenv and install the requirements:
+
+     mkvirtualenv --python=python3.11 my_venv
+     pip install -r /home/epfa/epfa_django/requirements.txt
+
+3. Web tab -> "Add a new web app" -> Manual configuration (same Python version).
+   - Virtualenv:   /home/epfa/.virtualenvs/my_venv
+   - Source code:  /home/epfa/epfa_django
+   - Static files: URL  /static/   ->   Directory  /home/epfa/epfa_django/static
+
+4. Open the WSGI configuration file (link on the Web tab) and replace its content with:
+
+     import os
+     import sys
+
+     path = '/home/epfa/epfa_django'
+     if path not in sys.path:
+         sys.path.insert(0, path)
+
+     os.environ['DJANGO_SETTINGS_MODULE'] = 'epfa.settings'
+     os.environ['DJANGO_SECRET_KEY'] = 'put-a-long-random-string-here'
+
+     from django.core.wsgi import get_wsgi_application
+     application = get_wsgi_application()
+
+5. Change the admin password: "password = '123'" at the top of epfa/views.py.
+6. Press "Reload".
+
+Note: the archive viewer (View button) runs the 7-Zip program. Check that it exists with
+"which 7z 7zz" in a Bash console. If it is missing, everything else still works, and the
+viewer shows a message.
+
+Optional - reload from the command line:
+
+     pip install --upgrade pythonanywhere
+     pa website reload --domain epfa.pythonanywhere.com
