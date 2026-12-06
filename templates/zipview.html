@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+    <title>{{ name }}</title>
+  </head>
+  <body>
+<div class="container-fluid py-2">
+  <div class="mb-3">
+    <a class="btn btn-sm btn-secondary" href="/{{ parent | urlencode }}">&larr; Back</a>
+    <a class="btn btn-sm btn-outline-secondary ms-1" href="/{{ path | urlencode }}">Download the whole archive</a>
+  </div>
+  <h5>{{ name }}{% if sub %} / {{ sub }}{% endif %}</h5>
+
+  {% if error and not ask %}
+
+  <div class="alert alert-danger">{{ error }}</div>
+
+  {% elif ask %}
+
+  <div class="alert alert-warning">This archive is password protected. Enter the password to see and download its files.</div>
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  <form method="post" class="row g-2" style="max-width: 420px;">
+    <input type="hidden" name="d" value="{{ sub }}">
+    <div class="col-8"><input class="form-control" type="password" name="pw" placeholder="Password" autofocus required></div>
+    <div class="col-4"><button type="submit" class="btn btn-primary w-100">Open</button></div>
+  </form>
+
+  {% else %}
+
+  <form method="post">
+    <input type="hidden" name="pw" value="{{ pw }}">
+    <table class="table table-striped table-hover">
+      {% if sub %}
+      <tr><td colspan="3">
+        <img src="/static/up.png" width="32" height="32" class="mx-2" alt="">
+        <button class="btn btn-link p-0" name="d" value="{{ up }}">..</button>
+      </td></tr>
+      {% endif %}
+      {% for label, full in folders %}
+      <tr><td colspan="3">
+        <img src="/static/folder.png" width="32" height="32" class="mx-2" alt="">
+        <button class="btn btn-link p-0" name="d" value="{{ full }}">{{ label }}</button>
+      </td></tr>
+      {% endfor %}
+      {% for label, full, size in files %}
+      <tr>
+        <td><img src="/static/file.png" width="32" height="32" class="mx-2" alt="">{{ label }}</td>
+        <td class="text-end">{{ size | filesizeformat }}</td>
+        <td class="text-end"><button class="btn btn-sm btn-success" name="f" value="{{ full }}">Download</button></td>
+      </tr>
+      {% endfor %}
+      {% if not folders and not files %}
+      <tr><td colspan="3" class="text-muted">Empty.</td></tr>
+      {% endif %}
+    </table>
+  </form>
+
+  {% endif %}
+</div>
+</body>
+</html>

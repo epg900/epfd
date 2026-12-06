@@ -1,0 +1,24 @@
+from django.conf import settings
+from django.urls import path
+from django.views.static import serve
+
+from . import views
+
+# Same order as the routes in server.py (the catch-all must stay last).
+urlpatterns = [
+    # app.mount("/static", StaticFiles(...))
+    path('static/<path:path>', serve, {'document_root': settings.BASE_DIR / 'static'}),
+    path('', views.index),
+    path('del/<path:path>', views.del_item),
+    path('nosh/<path:path>', views.nosh_item),
+    path('qr/<path:path>', views.qrcod),
+    path('qr', views.qr),
+    path('qrres', views.qrres),
+    path('mkdir/<path:path>', views.mkdir),
+    path('uploadfiles/<path:path>', views.upload_file_path),
+    path('uploadfiles', views.upload_file),
+    path('uploadfiles/', views.upload_file),
+    path('download_dir/<path:path>', views.dir_zip),
+    path('zipview/<path:path>', views.zipview),
+    path('<path:path>', views.dir_listing),
+]
