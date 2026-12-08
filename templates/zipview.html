@@ -1,13 +1,31 @@
 <!doctype html>
-<html lang="en">
-  <head>
+    <html lang="en">
+    <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/static/bootstrap.min.css">
-    <title>{{ name }}</title>
-  </head>
-  <body>
-<div class="container-fluid py-2">
+	<link rel="stylesheet" href="/static/bootstrap.min.css">
+    <title>Tree</title>
+    <style>
+      body { font-family: system-ui, sans-serif; padding: 1.5rem; direction: ltr; }
+      ul { list-style: none; margin: 0; padding-left: 1.4rem;
+           border-left: 1px dashed #aaa; }
+      body > ul { border-left: none; padding-left: 0; }
+      li { margin: .25rem 0; }
+      summary { cursor: pointer; font-weight: 600; }
+      summary::marker { content: "📁 "; }
+      details[open] > summary::marker { content: "📂 "; }
+      li.leaf::before { content: "📄 "; }
+      li.leaf[data-ext="png"]::before { content: "🖼️"; }
+      li.leaf[data-ext="jpg"]::before { content: "🖼️"; }
+      li.leaf[data-ext="jpeg"]::before { content: "🖼️"; }
+      li.leaf[data-ext="mp3"]::before { content: "🔉 "; }
+      li.leaf[data-ext="mp4"]::before { content: "🎥"; }
+      li.leaf[data-ext="pdf"]::before { content: "📕"; }
+      li.leaf[data-ext="txt"]::before { content: "📝"; }
+    </style>
+    </head>
+    <body>
+	<div class="container-fluid py-2">
   <div class="mb-3">
     <a class="btn btn-sm btn-secondary" href="/{{ parent | urlencode }}">&larr; Back</a>
     <a class="btn btn-sm btn-outline-secondary ms-1" href="/{{ path | urlencode }}">Download the whole archive</a>
@@ -30,35 +48,9 @@
 
   {% else %}
 
-  <form method="post">
-    <input type="hidden" name="pw" value="{{ pw }}">
-    <table class="table table-striped table-hover">
-      {% if sub %}
-      <tr><td colspan="3">
-        <img src="/static/up.png" width="32" height="32" class="mx-2" alt="">
-        <button class="btn btn-link p-0" name="d" value="{{ up }}">..</button>
-      </td></tr>
-      {% endif %}
-      {% for label, full in folders %}
-      <tr><td colspan="3">
-        <img src="/static/folder.png" width="32" height="32" class="mx-2" alt="">
-        <button class="btn btn-link p-0" name="d" value="{{ full }}">{{ label }}</button>
-      </td></tr>
-      {% endfor %}
-      {% for label, full, size in files %}
-      <tr>
-        <td><img src="/static/file.png" width="32" height="32" class="mx-2" alt="">{{ label }}</td>
-        <td class="text-end">{{ size | filesizeformat }}</td>
-        <td class="text-end"><button class="btn btn-sm btn-success" name="f" value="{{ full }}">Download</button></td>
-      </tr>
-      {% endfor %}
-      {% if not folders and not files %}
-      <tr><td colspan="3" class="text-muted">Empty.</td></tr>
-      {% endif %}
-    </table>
-  </form>
-
-  {% endif %}
-</div>
-</body>
-</html>
+  {{ output|safe }}
+  {% endif %}    
+	
+	</div>
+    </body>
+    </html>

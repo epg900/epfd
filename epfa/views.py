@@ -6,7 +6,8 @@ import shutil
 import subprocess
 from io import BytesIO
 from types import SimpleNamespace
-
+from .sevenzip import ztree
+import mimetypes
 import qrcode
 from django.conf import settings
 from django.http import FileResponse, Http404, HttpResponse, StreamingHttpResponse
@@ -20,7 +21,7 @@ abs_path = os.path.join(root_path, 'all_file')
 upload_path = os.path.join(root_path, 'all_file')
 varlist = ['folder', 'image', 'audio', 'video', 'pdf', 'file']
 password = '123'
-sevenzip = shutil.which('7zz') or shutil.which('7z') or './7-zip/7z.exe' # 7-Zip command line program, used by zipview
+sevenz = shutil.which('7zz') or shutil.which('7z') or './7-zip/7z.exe' # 7-Zip command line program, used by zipview
 
 
 # In FastAPI:  credentials: Annotated[HTTPBasicCredentials, Depends(security)]
@@ -234,92 +235,18 @@ def zipview(request, path, credentials):
     delitem = 0
     if credentials.username == 'epfa' and credentials.password == password:
         delitem = 1
-    for sp in path.split('/'):
-        if sp.startswith('.') and delitem == 0:
-            raise Http404("File not found")
-    ext = os.path.splitext(full_path)[1].lower()
-    if ext not in ('.zip', '.7z', '.rar') or not os.path.isfile(full_path):
-        raise Http404("File not found")
-
-    pw = request.POST.get('pw', '')
-    sub = request.POST.get('d', '').strip('/')
-    get = request.POST.get('f')
-    context = {"path": path, "name": os.path.basename(path), "parent": os.path.dirname(path),
-               "pw": pw, "sub": sub, "ask": False, "error": ""}
-    if sevenzip is None:
+    if sevenz is None:
         context["error"] = "7-Zip is not installed on the server (install 7zz or p7zip-full)."
         return render(request, "zipview.html", context, status=500)
-
+    pw = False
     # "--" ends the switches (and @listfile parsing), -spd turns wildcards off in file names.
     opts = ['-sccUTF-8', '-spd'] + ([f'-p{pw}'] if pw else [])
     quiet = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     # 1) list: "7z l -slt -ba" prints one "Key = value" block per file
-    ls = subprocess.run([sevenzip, 'l', '-slt', '-ba'] + opts + ['--', full_path],
-                        stdin=subprocess.DEVNULL, capture_output=True, encoding='utf-8', errors='replace')
-    if ls.returncode not in (0, 1):  # 1 = only warnings
-        # encrypted file names without / with the wrong password, damaged file, ...
-        context.update(ask=True, error="Wrong password or damaged file" if pw else "")
-        return render(request, "zipview.html", context, status=403 if pw else 200)
-    files = []  # (name in archive, size, encrypted)
-    dirs = []   # folder entries of the archive (so empty folders are shown too)
-    for block in ls.stdout.split('\n\n'):
-        d = dict(line.split(' = ', 1) for line in block.splitlines() if ' = ' in line)
-        if 'Path' not in d:
-            continue
-        if d.get('Folder') == '+' or d.get('Attributes', '').startswith('D'):
-            dirs.append(d['Path'].replace('\\', '/').strip('/'))  # 7-Zip on Windows prints "dir\\file"
-        else:
-            files.append((d['Path'], int(d.get('Size') or 0), d.get('Encrypted') == '+'))
-    locked = any(e for n, s, e in files)
-    if locked and not pw:
-        context["ask"] = True
-        return render(request, "zipview.html", context)
-
-    # 2) extract one file to stdout: "7z x -so archive name"
-    extract = [sevenzip, 'x', '-so'] + opts
-
-    if get:
-        if get not in [n for n, s, e in files]:
-            raise Http404("File not found")
-        p = subprocess.Popen(extract + ['--', full_path, get], stdin=subprocess.DEVNULL,
-                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        first = p.stdout.read(64 * 1024)
-        if not first and p.wait() not in (0, 1):  # nothing came out: wrong password / damaged file
-            return HttpResponse("Wrong password or damaged file", status=403)
-
-        def chunks():
-            try:
-                yield first
-                while True:
-                    chunk = p.stdout.read(64 * 1024)
-                    if not chunk:
-                        break
-                    yield chunk
-            finally:
-                p.stdout.close()
-                p.wait()
-        response = StreamingHttpResponse(chunks(), content_type=mimetypes.guess_type(get)[0] or 'application/octet-stream')
-        response['Content-Disposition'] = content_disposition_header(True, get.replace('\\', '/').rsplit('/', 1)[-1])
-        return response
-
-    if locked:  # test the password on the smallest encrypted file before showing the list
-        small = min((f for f in files if f[2]), key=lambda f: f[1])[0]
-        if subprocess.run(extract + ['--', full_path, small], **quiet).returncode not in (0, 1):
-            context.update(ask=True, error="Wrong password or damaged file")
-            return render(request, "zipview.html", context, status=403)
-
-    # show the archive like a folder tree: only what is directly inside the folder "sub"
-    prefix = sub + '/' if sub else ''
-    rest = [(n.replace('\\', '/'), n, s) for n, s, e in files]            # (shown path, real name, size)
-    rest = [(r[len(prefix):], n, s) for r, n, s in rest if r.startswith(prefix)]
-    names = {r.split('/')[0] for r, n, s in rest if '/' in r}             # folders that contain files
-    names |= {d[len(prefix):].split('/')[0] for d in dirs if d.startswith(prefix) and len(d) > len(prefix)}  # + empty folders
-    context["folders"] = [(f, prefix + f) for f in sorted(names, key=str.lower)]
-    context["files"] = sorted(((r, n, s) for r, n, s in rest if '/' not in r), key=lambda x: x[0].lower())
-    context["up"] = sub.rpartition('/')[0]
-    return render(request, "zipview.html", context)
-
+    out = subprocess.run([sevenz, "l", "-slt", "-ba", full_path],capture_output=True, text=True, encoding="utf-8", errors="replace",).stdout
+    outhtml = ztree(out).format(prepath=path.split('/')[-1])
+    return render(request, "zipview.html", {'output' : outhtml , 'path' : path })
 
 @require_safe
 @security
@@ -353,3 +280,14 @@ def dir_listing(request, path, credentials):
             return FileResponse(open(full_path, 'rb'))
         else:
             raise Http404("File not found")
+
+def zipdown(request, path, zpath):
+    path = path.rstrip('/')
+    full_path = safe_join(abs_path, path).replace("\\","/")
+    zpath = zpath.rstrip('/')
+    result = subprocess.run(" ".join([sevenz, "x", "-so", full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
+    if result.returncode != 0 or not result.stdout:
+        raise Http404("File Not Found")
+    ctype = mimetypes.guess_type(zpath)[0] or "application/octet-stream"
+    response = HttpResponse(result.stdout,content_type=ctype)
+    return response
