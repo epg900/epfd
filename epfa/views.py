@@ -246,7 +246,7 @@ def zipview(request, path, credentials):
     # 1) list: "7z l -slt -ba" prints one "Key = value" block per file
     out = subprocess.run([sevenz, "l", "-slt", "-ba", full_path],capture_output=True, text=True, encoding="utf-8", errors="replace",).stdout
     outhtml = ztree(out).format(prepath=path.split('/')[-1])
-    return render(request, "zipview.html", {'output' : outhtml , 'path' : path })
+    return render(request, "zipview.html", {'output' : outhtml , 'path' : path, 'var' : True })
 
 @require_safe
 @security
@@ -282,12 +282,30 @@ def dir_listing(request, path, credentials):
             raise Http404("File not found")
 
 def zipdown(request, path, zpath):
+    shutil.rmtree('./temp')
+    os.mkdir('./temp')
     path = path.rstrip('/')
     full_path = safe_join(abs_path, path).replace("\\","/")
     zpath = zpath.rstrip('/')
-    result = subprocess.run(" ".join([sevenz, "x", "-so", full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
+    pw = False
+    result = subprocess.run(" ".join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
     if result.returncode != 0 or not result.stdout:
         raise Http404("File Not Found")
-    ctype = mimetypes.guess_type(zpath)[0] or "application/octet-stream"
-    response = HttpResponse(result.stdout,content_type=ctype)
-    return response
+    return FileResponse(open(f'./temp/{zpath.split("/")[-1]}', 'rb'))
+    
+def enczipdown(request, path, zpath):
+    if request.method == 'POST':
+        pw = request.POST['pw']
+        shutil.rmtree('./temp')
+        os.mkdir('./temp')
+        path = path.rstrip('/')
+        full_path = safe_join(abs_path, path).replace("\\","/")
+        zpath = zpath.rstrip('/')
+        result = subprocess.run(" ".join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
+        if result.returncode != 0 or not result.stdout:
+            raise Http404("File Not Found")
+        return FileResponse(open(f'./temp/{zpath.split("/")[-1]}', 'rb'))
+    else:
+        return render(request, "zipview.html", {'path' : path , 'zpath' : zpath.split("/")[-1] , 'var' : False})
+    
+    
