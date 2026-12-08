@@ -1,4 +1,4 @@
-FROM python:3.11-alpine
+FROM python:3.11-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
