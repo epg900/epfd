@@ -19,6 +19,7 @@ urlpatterns = [
     path('uploadfiles', views.upload_file),
     path('uploadfiles/', views.upload_file),
     path('download_dir/<path:path>', views.dir_zip),
+    path('zipview/<path:path>/download/enc/<path:zpath>', views.enczipdown),
     path('zipview/<path:path>/download/<path:zpath>', views.zipdown),
     path('zipview/<path:path>', views.zipview),
     path('<path:path>', views.dir_listing),
