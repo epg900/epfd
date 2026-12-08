@@ -12,13 +12,13 @@ def build_tree(out):
                 k, v = line.split(" = ", 1)
                 d[k.strip()] = v
         if "Path" in d:
-            is_dir = d.get("Folder") == "+" or d.get("Attributes", "").startswith("D")
-            items.append((d["Path"].replace("\\", "/"), is_dir, d.get("Size", "")))  
+            enc = d.get("Encrypted") == "+"
+            items.append((d["Path"].replace("\\", "/"), enc, d.get("Size", "")))  
     root = {}
     for item in items:
         node = root
         for part in filter(None, item[0].split("/")):
-            node = node.setdefault(part, {'attr':(item[0],item[2])})
+            node = node.setdefault(part, {'attr':(item[0],item[1],item[2])})
     return root
 
 def render(node):
@@ -34,10 +34,12 @@ def render(node):
             if name != 'attr':
                 ext = name.split(".")[-1]
                 path = children['attr'][0]
-                size = children['attr'][1]
-                out.append(                
-                    f'''<li class='leaf' data-ext="{ext}"><a href='{{prepath}}/download/{path}'>{escape(name)} >> {int(size)/1024:.2f}KB</a></li>'''
-                )
+                enc = children['attr'][1]
+                size = children['attr'][2]
+                if enc:
+                    out.append(f'''<li class='leaf' data-ext="{ext}"><a href='{{prepath}}/download/enc/{path}'>{escape(name)} >> {int(size)/1024:.2f}KB</a></li>''')
+                else:
+                    out.append(f'''<li class='leaf' data-ext="{ext}"><a href='{{prepath}}/download/{path}'>{escape(name)} >> {int(size)/1024:.2f}KB</a></li>''')
     out.append("</ul>")
     return "".join(out)
 
