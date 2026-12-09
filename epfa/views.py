@@ -289,8 +289,7 @@ def zipdown(request, path, zpath):
     path = path.rstrip('/')
     full_path = safe_join(abs_path, path).replace("\\","/")
     zpath = zpath.rstrip('/')
-    pw = False
-    result = subprocess.run(" ".join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
+    result = subprocess.run([sevenz, 'e','-y','-otemp', full_path,  f'"{zpath}"'],capture_output=True, text=True, encoding="utf-8", errors="replace",)
     if result.returncode != 0 or not result.stdout:
         raise Http404("File Not Found")
     return FileResponse(open(f'./temp/{zpath.split("/")[-1]}', 'rb'))
@@ -304,7 +303,7 @@ def enczipdown(request, path, zpath):
         path = path.rstrip('/')
         full_path = safe_join(abs_path, path).replace("\\","/")
         zpath = zpath.rstrip('/')
-        result = subprocess.run(" ".join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
+        result = subprocess.run([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"'], capture_output=True, text=True, encoding="utf-8", errors="replace",)
         if result.returncode != 0 or not result.stdout:
             raise Http404("File Not Found")
         return FileResponse(open(f'./temp/{zpath.split("/")[-1]}', 'rb'))
