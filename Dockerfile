@@ -1,4 +1,4 @@
-FROM python:3.11
+FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -13,7 +13,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade -r requirements.txt
 
 COPY . .
-RUN chmod +x ./7zz 
+RUN chmod +x /epfa/7zz 
 EXPOSE 80
 
 # docker run -v $PWD/all_file:/epfa/all_file -p 80:80 epfa
