@@ -113,10 +113,10 @@ def del_item(request, path, credentials):
         split_text = path.split('/')
         split_text[-1] = ""
         st2 = '/'.join(split_text)
-        if os.path.isdir(safe_join(abs_path, path):
-            shutil.rmtree(safe_join(abs_path, path)
+        if os.path.isdir(safe_join(abs_path, path)):
+            shutil.rmtree(safe_join(abs_path, path))
         else:
-            os.remove(safe_join(abs_path, path)
+            os.remove(safe_join(abs_path, path))
     return redirect(f"/{st2}")
 
 
