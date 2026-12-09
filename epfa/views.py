@@ -22,10 +22,8 @@ abs_path = os.path.join(root_path, 'all_file')
 upload_path = os.path.join(root_path, 'all_file')
 varlist = ['folder', 'image', 'audio', 'video', 'pdf', 'file']
 password = '123'
-sevenz = './7zz' if sys.platform=='linux' else './7-zip/7z.exe' # 7-Zip command line program, used by zipview
+sevenz = str(BASE_DIR / '7zz') if sys.platform=='linux' else str(BASE_DIR / '7-zip/7z.exe')
 
-# In FastAPI:  credentials: Annotated[HTTPBasicCredentials, Depends(security)]
-# In Django:   put @security under the route decorator, the view gets "credentials".
 def security(view):
     @functools.wraps(view)
     def wrapper(request, *args, **kwargs):
@@ -289,7 +287,7 @@ def zipdown(request, path, zpath):
     full_path = safe_join(abs_path, path).replace("\\","/")
     zpath = zpath.rstrip('/')
     pw = False
-    result = subprocess.run(" ".join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), shell=True, capture_output=True, errors="replace",)
+    result = subprocess.run([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'{zpath}'], capture_output=True, errors="replace",)
     if result.returncode != 0 or not result.stdout:
         raise Http404("File Not Found")
     return FileResponse(open(f'./temp/{zpath.split("/")[-1]}', 'rb'))
