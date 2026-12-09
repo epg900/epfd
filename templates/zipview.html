@@ -6,22 +6,21 @@
 	<link rel="stylesheet" href="/static/bootstrap.min.css">
     <title>Tree</title>
     <style>
-      body { font-family: system-ui, sans-serif; padding: 1.5rem; direction: ltr; }
-      ul { list-style: none; margin: 0; padding-left: 1.4rem;
-           border-left: 1px dashed #aaa; }
-      body > ul { border-left: none; padding-left: 0; }
-      li { margin: .25rem 0; }
+      body { font-family: system-ui, sans-serif; padding: 1.5rem; direction: ltr; }      
+      details > details , details > .leaf {
+  		margin-left: 1.2rem;     
+      }	
       summary { cursor: pointer; font-weight: 600; }
       summary::marker { content: "📁 "; }
       details[open] > summary::marker { content: "📂 "; }
-      li.leaf::before { content: "📄 "; }
-      li.leaf[data-ext="png"]::before { content: "🖼️"; }
-      li.leaf[data-ext="jpg"]::before { content: "🖼️"; }
-      li.leaf[data-ext="jpeg"]::before { content: "🖼️"; }
-      li.leaf[data-ext="mp3"]::before { content: "🔉 "; }
-      li.leaf[data-ext="mp4"]::before { content: "🎥"; }
-      li.leaf[data-ext="pdf"]::before { content: "📕"; }
-      li.leaf[data-ext="txt"]::before { content: "📝"; }
+      .leaf::before { content: "📄 "; }
+      .leaf[data-ext="png"]::before { content: "🖼️"; }
+      .leaf[data-ext="jpg"]::before { content: "🖼️"; }
+      .leaf[data-ext="jpeg"]::before { content: "🖼️"; }
+      .leaf[data-ext="mp3"]::before { content: "🔉 "; }
+      .leaf[data-ext="mp4"]::before { content: "🎥"; }
+      .leaf[data-ext="pdf"]::before { content: "📕"; }
+      .leaf[data-ext="txt"]::before { content: "📝"; }
     </style>
     </head>
     <body>
