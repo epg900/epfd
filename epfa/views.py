@@ -113,10 +113,10 @@ def del_item(request, path, credentials):
         split_text = path.split('/')
         split_text[-1] = ""
         st2 = '/'.join(split_text)
-        if os.path.isdir(safe_join(abs_path, path).replace("\\","/")):
-            shutil.rmtree(safe_join(abs_path, path).replace("\\","/"))
+        if os.path.isdir(safe_join(abs_path, path):
+            shutil.rmtree(safe_join(abs_path, path)
         else:
-            os.remove(safe_join(abs_path, path).replace("\\","/"))
+            os.remove(safe_join(abs_path, path)
     return redirect(f"/{st2}")
 
 
@@ -284,7 +284,7 @@ def zipdown(request, path, zpath):
         shutil.rmtree('./temp')
     os.mkdir('./temp')
     path = path.rstrip('/')
-    full_path = safe_join(abs_path, path).replace("\\","/")
+    full_path = safe_join(abs_path, path)
     zpath = zpath.rstrip('/')
     pw = False
     result = subprocess.run([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'{zpath}'], capture_output=True, errors="replace",)
@@ -299,7 +299,7 @@ def enczipdown(request, path, zpath):
             shutil.rmtree('./temp')
         os.mkdir('./temp')
         path = path.rstrip('/')
-        full_path = safe_join(abs_path, path).replace("\\","/")
+        full_path = safe_join(abs_path, path)
         zpath = zpath.rstrip('/')
         result = subprocess.run([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'{zpath}'], capture_output=True, errors="replace",)
         if result.returncode != 0 or not result.stdout:
