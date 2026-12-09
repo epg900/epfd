@@ -283,7 +283,8 @@ def dir_listing(request, path, credentials):
             raise Http404("File not found")
 
 def zipdown(request, path, zpath):
-    shutil.rmtree('./temp')
+    if os.path.exists('./temp'):
+        shutil.rmtree('./temp')
     os.mkdir('./temp')
     path = path.rstrip('/')
     full_path = safe_join(abs_path, path).replace("\\","/")
@@ -297,7 +298,8 @@ def zipdown(request, path, zpath):
 def enczipdown(request, path, zpath):
     if request.method == 'POST':
         pw = request.POST['pw']
-        shutil.rmtree('./temp')
+        if os.path.exists('./temp'):
+            shutil.rmtree('./temp')
         os.mkdir('./temp')
         path = path.rstrip('/')
         full_path = safe_join(abs_path, path).replace("\\","/")
