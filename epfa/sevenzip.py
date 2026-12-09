@@ -24,12 +24,10 @@ def build_tree(out):
 def render(node):
     if not node:
         return ""
-    out = ["<ul>"]
+    out = []
     for name, children in node.items():
         if isinstance(children, dict) and len(children) > 1 :
-            out.append(
-                f'<li><details><summary>{escape(name)}</summary>{render(children)}</details></li>'
-            )
+            out.append(f'<details><summary>{escape(name)}</summary>{render(children)}</details>')
         else:
             if name != 'attr':
                 ext = name.split(".")[-1]
@@ -37,13 +35,11 @@ def render(node):
                 enc = children['attr'][1]
                 size = children['attr'][2]
                 if enc:
-                    out.append(f'''<li class='leaf' data-ext="{ext}"><a href='{{prepath}}/download/enc/{path}'>{escape(name)} >> {int(size)/1024:.2f}KB</a></li>''')
+                    out.append(f'''<div class='leaf' data-ext="{ext}"><a href='{{prepath}}/download/enc/{path}'>{escape(name)} >> {int(size)/1024:.2f}KB</a></div>''')
                 else:
-                    out.append(f'''<li class='leaf' data-ext="{ext}"><a href='{{prepath}}/download/{path}'>{escape(name)} >> {int(size)/1024:.2f}KB</a></li>''')
-    out.append("</ul>")
+                    out.append(f'''<div class='leaf' data-ext="{ext}"><a href='{{prepath}}/download/{path}'>{escape(name)} >> {int(size)/1024:.2f}KB</a></div>''')
     return "".join(out)
 
 def ztree(txt):
     return render(build_tree(txt))
-
 
