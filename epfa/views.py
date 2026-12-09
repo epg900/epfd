@@ -2,6 +2,7 @@ import base64
 import functools
 import mimetypes
 import os
+import sys
 import shutil
 import subprocess
 from io import BytesIO
@@ -21,7 +22,7 @@ abs_path = os.path.join(root_path, 'all_file')
 upload_path = os.path.join(root_path, 'all_file')
 varlist = ['folder', 'image', 'audio', 'video', 'pdf', 'file']
 password = '123'
-sevenz = shutil.which('7zz') or shutil.which('7z') or './7-zip/7z.exe' # 7-Zip command line program, used by zipview
+sevenz = './7zz' if sys.platform=='linux' else './7-zip/7z.exe' # 7-Zip command line program, used by zipview
 
 
 # In FastAPI:  credentials: Annotated[HTTPBasicCredentials, Depends(security)]
