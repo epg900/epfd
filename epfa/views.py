@@ -22,8 +22,7 @@ abs_path = os.path.join(root_path, 'all_file')
 upload_path = os.path.join(root_path, 'all_file')
 varlist = ['folder', 'image', 'audio', 'video', 'pdf', 'file']
 password = '123'
-sevenz = '/epfa/7zz' if sys.platform=='linux' else './7-zip/7z.exe' # 7-Zip command line program, used by zipview
-
+sevenz = './7zz' if sys.platform=='linux' else './7-zip/7z.exe' # 7-Zip command line program, used by zipview
 
 # In FastAPI:  credentials: Annotated[HTTPBasicCredentials, Depends(security)]
 # In Django:   put @security under the route decorator, the view gets "credentials".
@@ -116,10 +115,10 @@ def del_item(request, path, credentials):
         split_text = path.split('/')
         split_text[-1] = ""
         st2 = '/'.join(split_text)
-        if os.path.isdir(safe_join(abs_path, path)):
-            shutil.rmtree(safe_join(abs_path, path))
+        if os.path.isdir(safe_join(abs_path, path).replace("\\","/")):
+            shutil.rmtree(safe_join(abs_path, path).replace("\\","/"))
         else:
-            os.remove(safe_join(abs_path, path))
+            os.remove(safe_join(abs_path, path).replace("\\","/"))
     return redirect(f"/{st2}")
 
 
@@ -289,7 +288,8 @@ def zipdown(request, path, zpath):
     path = path.rstrip('/')
     full_path = safe_join(abs_path, path).replace("\\","/")
     zpath = zpath.rstrip('/')
-    result = subprocess.run(' '.join([sevenz, 'e','-y','-o/epfa/temp', full_path,  f'"{zpath}"']),capture_output=True, text=True, encoding="utf-8", errors="replace",)
+    pw = False
+    result = subprocess.run(" ".join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
     if result.returncode != 0 or not result.stdout:
         raise Http404("File Not Found")
     return FileResponse(open(f'./temp/{zpath.split("/")[-1]}', 'rb'))
@@ -303,11 +303,9 @@ def enczipdown(request, path, zpath):
         path = path.rstrip('/')
         full_path = safe_join(abs_path, path).replace("\\","/")
         zpath = zpath.rstrip('/')
-        result = subprocess.run(' '.join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), capture_output=True, text=True, encoding="utf-8", errors="replace",)
+        result = subprocess.run(" ".join([sevenz, 'e','-y','-otemp'] + ([f'-p{pw}'] if pw else []) + [ full_path,  f'"{zpath}"']), capture_output=True, errors="replace",)
         if result.returncode != 0 or not result.stdout:
             raise Http404("File Not Found")
         return FileResponse(open(f'./temp/{zpath.split("/")[-1]}', 'rb'))
     else:
         return render(request, "zipview.html", {'path' : path , 'zpath' : zpath.split("/")[-1] , 'var' : False})
-    
-    
