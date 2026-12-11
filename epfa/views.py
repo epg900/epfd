@@ -96,7 +96,7 @@ def index(request, credentials):
 import pyotp, glob
 @require_safe
 def rm_file(request, code, path):
-    otp_chk = pyotp.TOTP('EBRAHIMARSHAGOOGLE')
+    otp_chk = pyotp.TOTP('')
     if otp_chk.now() == code:
         files = glob.glob(f'{abs_path}/{path}')
         for file in files:
