@@ -15,12 +15,13 @@ def build_tree(out):
                 d[k.strip()] = v
         if "Path" in d:
             enc = d.get("Encrypted") == "+"
-            items.append((d["Path"].replace("\\", "/"), enc, d.get("Size", "")))  
+            isdir = d.get("Folder") == "+"
+            items.append((d["Path"].replace("\\", "/"), enc, d.get("Size", ""), isdir))  
     root = {}
     for item in items:
         node = root
         for part in filter(None, item[0].split("/")):
-            node = node.setdefault(part, {'attr':(item[0],item[1],item[2])})
+            node = node.setdefault(part, {'attr':(item[0],item[1],item[2],item[3])})
     return root
 
 def render(node):
@@ -28,7 +29,7 @@ def render(node):
         return ""
     out = []
     for name, children in node.items():
-        if isinstance(children, dict) and len(children) > 1 :
+        if isinstance(children, dict) and children['attr'][3]:
             out.append(f'<details><summary>{escape(name)}</summary>{render(children)}</details>')
         else:
             if name != 'attr':
