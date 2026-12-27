@@ -6,3 +6,4 @@ pillow==13.0.0
 # Production WSGI server that works on Windows and Linux
 # (on Linux you may use gunicorn instead).
 waitress>=3.0
+pycryptodome==4.8.0
