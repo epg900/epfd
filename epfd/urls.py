@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.urls import path
+from django.urls import path, include
 from django.views.static import serve
 #from django.contrib import admin
 from . import views
@@ -11,6 +11,7 @@ urlpatterns = [
     path('', views.index),
     path('login/', views.signin),
     path('logout/', views.signout),
+    path('e/', include('epfd.encurls')),
     path('del/<path:path>', views.del_item),
     path('nosh/<path:path>', views.nosh_item),
     path('qr/<path:path>', views.qrcod),
@@ -24,5 +25,5 @@ urlpatterns = [
     path('zipview/<path:path>/download/enc/<path:zpath>', views.enczipdown),
     path('zipview/<path:path>/download/<path:zpath>', views.zipdown),
     path('zipview/<path:path>', views.zipview),
-    path('<path:path>', views.dir_listing),
+    path('<path:path>', views.dir_listing),    
 ]

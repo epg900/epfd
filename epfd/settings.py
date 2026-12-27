@@ -29,7 +29,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-8f!kfil=wi-aae
 DEBUG = False
 
 # On the real server set DJANGO_ALLOWED_HOSTS (comma separated, e.g. "epfd.gerdoo.app") so fake Host headers are rejected; '*' is only the fallback.
-ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
+ALLOWED_HOSTS = ['*'] #os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
 
 
 # Application definition

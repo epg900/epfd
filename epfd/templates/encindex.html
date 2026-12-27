@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encrypt / Decrypt</title>
+  <link href="/static/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+  <div class="container py-4" style="max-width: 600px;">
+    <form class="card card-body shadow-sm" action="/e/ed/"  method="POST" >
+      {% csrf_token %} 
+      <div class="mb-3">
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="encdec" id="encrypt" value="enc" checked>
+          <label class="form-check-label" for="encrypt">Encrypt</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="encdec" id="decrypt" value="dec">
+          <label class="form-check-label" for="decrypt">Decrypt</label>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="txt" class="form-label">Enter the Text: </label>
+        <textarea class="form-control" id="txt" name="txt" rows="5">{{ txt }}</textarea>
+      </div>
+	  <div class="mb-3">
+        <label for="passwd" class="form-label">Enter Password</label>
+        <input type="text" class="form-control" id="passwd" name="passwd">
+      </div>
+      
+      <button type="submit" class="btn btn-primary w-100">Encrypt/Decrypt</button>
+
+    </form>
+  </div>
+
+</body>
+</html>
