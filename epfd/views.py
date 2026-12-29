@@ -375,10 +375,9 @@ def enczipdown(request, path, zpath):
         tmp = tempfile.mkdtemp()
         try:
             result = subprocess.run([sevenz, 'e', '-y', '-spd', f'-o{tmp}'] + ([f'-p{pw}'] if pw else []) + ['--', full_path, zpath], stdin=subprocess.DEVNULL, capture_output=True, errors="replace", timeout=300)
-            target = os.path.join(tmp, os.path.basename(zpath))
+            target = os.path.join(tmp, os.path.basename(zpath))            
             if result.returncode != 0 or not os.path.isfile(target) or os.path.islink(target):
-                raise Http404("File Not Found")
-            
+                raise Http404("File Not Found")            
             response = file_response(target)
         except Http404:
             shutil.rmtree(tmp, ignore_errors=True)

@@ -9,21 +9,27 @@ import os
 
 
 def enc(plaintext: str, password: str) -> str:
-    iv = os.urandom(16)
-    key = PBKDF2(password,iv,dkLen=32,count=100000)
-    cipher = AES.new(key, AES.MODE_CBC, iv)
-    ciphertext = cipher.encrypt(pad(plaintext.encode('utf-8'), AES.block_size))
-    combined = iv + ciphertext
-    return base64.b64encode(combined).decode('utf-8')
+    try:        
+        iv = os.urandom(16)
+        key = PBKDF2(password,iv,dkLen=32,count=100000)
+        cipher = AES.new(key, AES.MODE_CBC, iv)
+        ciphertext = cipher.encrypt(pad(plaintext.encode('utf-8'), AES.block_size))
+        combined = iv + ciphertext
+        return base64.b64encode(combined).decode('utf-8')
+    except Exception:
+        return "Decryption failed: Incorrect password or corrupted data"
 
 def dec(encrypted_data: str, password: str) -> str:
-    combined = base64.b64decode(encrypted_data)
-    iv = combined[:16]
-    ciphertext = combined[16:]
-    key = PBKDF2(password,iv,dkLen=32,count=100000)
-    cipher = AES.new(key, AES.MODE_CBC, iv)
-    plaintext = unpad(cipher.decrypt(ciphertext), AES.block_size)
-    return plaintext.decode('utf-8')
+    try:        
+        combined = base64.b64decode(encrypted_data)
+        iv = combined[:16]
+        ciphertext = combined[16:]
+        key = PBKDF2(password,iv,dkLen=32,count=100000)
+        cipher = AES.new(key, AES.MODE_CBC, iv)
+        plaintext = unpad(cipher.decrypt(ciphertext), AES.block_size)
+        return plaintext.decode('utf-8')
+    except Exception:
+        return "Decryption failed: Incorrect password or corrupted data"
     
 '''
 import pyzipper
