@@ -255,7 +255,7 @@ def upload_file(request):
             f.close()
         except FileExistsError:
             return HttpResponse("<h2>File is Exist!</h2>")       
-    return redirect(f"/{path}")
+    return redirect("/")
 
 def dir_zip(request, path):
     if not request.user.is_authenticated:
