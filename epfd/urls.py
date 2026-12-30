@@ -12,6 +12,7 @@ urlpatterns = [
     path('login/', views.signin),
     path('logout/', views.signout),
     path('e/', include('epfd.encurls')),
+    path('m/', include('epfd.mathurls')),
     path('del/<path:path>', views.del_item),
     path('nosh/<path:path>', views.nosh_item),
     path('qr/<path:path>', views.qrcod),

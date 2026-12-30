@@ -37,6 +37,9 @@
 	<tr>
 		<td  colspan=5>
 		<img src="/static/qr.png" title="Generate QR Code..." width=32px height=32px class="mx-2" role='button' onclick="qr();"  />
+		<img src="/static/calculator.png" title="Calculator..."  width=32px height=32px class="mx-2" role='button' onclick="window.open('/m/','_self');"   />
+		<img src="/static/key.png" title="Encrypt..."  width=32px height=32px class="mx-2" role='button' onclick="window.open('/e/','_self');"   />
+		
 		{% if delitem == 1 %}
 		{% if path %}
 		<img src="/static/downdir.png" title="Download Folder as Zipfile..."  width=32px height=32px class="mx-2" role='button' onclick="if (confirm('Do you want to downloade?')) { window.open('/download_dir/{{ path }}/{{ b }}','_self'); } ;"   />

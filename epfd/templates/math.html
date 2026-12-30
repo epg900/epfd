@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Symbolic Calculator</title>
+<link href="/static/bootstrap.min.css" rel="stylesheet">
+<script async src="/static/tex-svg.js"></script>
+</head>
+<body class="bg-light">
+<main class="container py-4" style="max-width: 1200px">
+  <h1 class="h3 text-center mb-4">Symbolic Calculator</h1>
+
+<div class="row g-4 align-items-start">    
+  
+  <div class="col-12 col-lg-6">
+  <form id="form" class="card card-body shadow-sm">
+	{% csrf_token %}
+    <div class="mb-3">
+      <label class="form-label" for="op">Operation</label>
+      <select class="form-select" name="op" id="op">
+        <option value="simplify">Simplify / Evaluate</option>
+        <option value="derivative">Derivative</option>
+        <option value="integral">Integral</option>
+        <option value="limit">Limit</option>
+        <option value="solve">Algebraic Equations</option>
+        <option value="ode">Differential Equation</option>
+        <option value="plot">Plot</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <div class="form-label">Examples</div>
+      <div id="examples" class="d-flex flex-wrap gap-2"></div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="expr">Expression</label>
+      <input class="form-control font-monospace" name="expr" id="expr" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-6" data-for="derivative integral limit plot">
+        <label class="form-label">Variable</label>
+        <input class="form-control" name="var">
+      </div>
+      <div class="col-6" data-for="derivative">
+        <label class="form-label">Order</label>
+        <input class="form-control" name="order" type="number" min="1">
+      </div>
+      <div class="col-6" data-for="integral">
+        <label class="form-label">Lower bound (optional)</label>
+        <input class="form-control" name="a">
+      </div>
+      <div class="col-6" data-for="integral">
+        <label class="form-label">Upper bound (optional)</label>
+        <input class="form-control" name="b">
+      </div>
+      <div class="col-6" data-for="plot">
+        <label class="form-label">x min</label>
+        <input class="form-control" name="xmin">
+      </div>
+      <div class="col-6" data-for="plot">
+        <label class="form-label">x max</label>
+        <input class="form-control" name="xmax">
+      </div>
+      <div class="col-6" data-for="limit">
+        <label class="form-label">Approaches</label>
+        <input class="form-control" name="point">
+      </div>
+      <div class="col-6" data-for="limit">
+        <label class="form-label">Direction</label>
+        <select class="form-select" name="side">
+          <option value="+-">Both sides</option>
+          <option value="+">From the right</option>
+          <option value="-">From the left</option>
+        </select>
+      </div>
+      <div class="col-12" data-for="ode">
+        <label class="form-label">Initial conditions (optional)</label>
+        <input class="form-control font-monospace" name="ics" placeholder="y(0)=1; y'(0)=0">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Solve</button>
+  </form>
+</div>
+
+<div class="col-12 col-lg-6">
+
+	<div class="card mt-3 shadow-sm">
+		<div class="card-header">Result</div>
+		<div id="result" class="card-body overflow-auto"></div>
+	</div>
+ 
+</div>
+
+</div>
+
+</main>
+
+<script>
+// each example: [button label, field values]
+const examples = {
+  simplify: [
+    ["Fraction", {expr: "(x^2 - 1)/(x - 1)"}],
+    ["Trig identity", {expr: "sin(x)^2 + cos(x)^2"}],
+    ["Number", {expr: "sqrt(8) + pi"}],
+  ],
+  derivative: [
+    ["Product", {expr: "x^2 sin(x)"}],
+    ["Chain rule", {expr: "ln(x^2 + 1)"}],
+    ["2nd order", {expr: "exp(2x)", order: "2"}],
+  ],
+  integral: [
+    ["Indefinite", {expr: "x exp(x)"}],
+    ["Definite", {expr: "x^2", a: "0", b: "3"}],
+    ["Gaussian", {expr: "exp(-x^2)", a: "-oo", b: "oo"}],
+  ],
+  limit: [
+    ["sin(x)/x", {expr: "sin(x)/x"}],
+    ["At infinity", {expr: "(1 + 1/x)^x", point: "oo"}],
+    ["One-sided", {expr: "1/x", side: "+"}],
+  ],
+  solve: [
+    ["Quadratic", {expr: "x^2 - 5x + 6 = 0"}],
+    ["Complex roots", {expr: "x^2 + 4 = 0"}],
+    ["System", {expr: "x + y = 5; x - y = 1"}],
+  ],
+  ode: [
+    ["First order", {expr: "y' = x y"}],
+    ["Oscillator", {expr: "y'' + y = 0"}],
+    ["With conditions", {expr: "y'' + y = 0", ics: "y(0)=1; y'(0)=0"}],
+  ],
+  plot: [
+    ["Parabola", {expr: "x^2 - 4"}],
+    ["Sin & Cos", {expr: "sin(x); cos(x)"}],
+    ["Asymptote", {expr: "1/x", xmin: "-5", xmax: "5"}],
+    ["Damped wave", {expr: "exp(-x/5) sin(3x)", xmin: "0", xmax: "20"}],
+  ],
+};
+const defaults = {expr: "", var: "x", order: "1", a: "", b: "", point: "0", side: "+-", ics: "", xmin: "-10", xmax: "10"};
+const form = document.getElementById("form");
+const result = document.getElementById("result");
+
+function fill(values) {
+  for (const [name, value] of Object.entries({...defaults, ...values}))
+    form.elements[name].value = value;
+  result.textContent = "";
+}
+
+function update() {
+  const op = form.elements.op.value;
+  document.querySelectorAll("[data-for]").forEach(el =>
+    el.classList.toggle("d-none", !el.dataset.for.split(" ").includes(op)));
+
+  const box = document.getElementById("examples");
+  box.replaceChildren(...examples[op].map(([label, values]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn btn-outline-secondary btn-sm";
+    button.textContent = label;
+    button.onclick = () => fill(values);
+    return button;
+  }));
+  fill(examples[op][0][1]);
+}
+form.elements.op.onchange = update;
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  result.textContent = "Calculating...";
+  try {
+    const response = await fetch("/m/api/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" , "X-CSRFToken": form.querySelector("[name=csrfmiddlewaretoken]").value },
+	  body: JSON.stringify(Object.fromEntries(new FormData(form))),
+    });
+    const data = await response.json();
+    if (data.error) {
+      result.textContent = "Error: " + data.error;
+    } else if (data.image) {
+      const img = new Image();
+      img.src = "data:image/png;base64," + data.image;
+      img.className = "img-fluid";
+      img.alt = "Function plot";
+      result.replaceChildren(img);
+    } else {
+      result.textContent = "\\[" + data.latex + "\\]";
+      if (window.MathJax && MathJax.typesetPromise) await MathJax.typesetPromise([result]);
+    }
+  } catch (error) {
+    result.textContent = "Error: could not reach the server";
+  }
+};
+update();
+</script>
+</body>
+</html>
